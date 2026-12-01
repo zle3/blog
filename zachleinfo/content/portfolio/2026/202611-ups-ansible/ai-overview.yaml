@@ -23,7 +23,7 @@ overviews:
     - SSH host keys are verified against fingerprints recorded at the serial console.
     - Every playbook supports `--check` and is safe to run again.
 
-    The repository is private and still in development.
+    The source is public on GitHub as zle3/apc-ups-ansible, under the MIT license.
 followups:
   - question: How does Ansible talk to the card?
     answers:

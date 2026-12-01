@@ -1,6 +1,7 @@
 ---
 title: "Ansible vs. a Rack of Stubborn UPS Cards"
 date: 2026-11-30T21:06:17-08:00
+lastmod: 2026-11-30T23:00:00-08:00
 tags: ["ansible", "hardware", "networking", "security", "testing", "claude-code"]
 categories: ["blog"]
 summary: "Last time I used Ansible it was against Linux boxes that did what they were told. This time it was APC UPS network cards: no Python, an SSH session that exits 255 even when it works, half the checklist with no CLI command at all, and two vendor documents that disagree on how to update the firmware. Four UPS units later, it all runs from one command."
@@ -22,7 +23,7 @@ This time, the targets were the APC Smart-UPS units on a corporate network, each
 
 The constraint that shaped everything: on a corporate network, nothing may be sent to outside services. That meant plain `ansible-core` plus `pexpect`, no Galaxy collections, nothing that phones home, passwords in an encrypted vault, and strict SSH host key checking, even on days when turning it off would have made everything "just work".
 
-Same arrangement as everything lately: I decide what it should do, Claude writes the playbooks, and I run them against real hardware and make the calls. The repo is private and still in development, so there's nothing to link.
+Same arrangement as everything lately: I decide what it should do, Claude writes the playbooks, and I run them against real hardware and make the calls. The playbooks are public at [github.com/zle3/apc-ups-ansible](https://github.com/zle3/apc-ups-ansible).
 
 ## The card is not a computer
 

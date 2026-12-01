@@ -21,7 +21,7 @@ overviews:
     - Every playbook reads, compares, changes only the difference, and verifies, so it is safe to run again.
     - SSH host keys stay strictly checked, using fingerprints recorded at the serial console with `ssh key -f`.
 
-    The repo is private and still in development.
+    The playbooks are public on GitHub as zle3/apc-ups-ansible.
 followups:
   - question: Why not use normal Ansible modules?
     answers:

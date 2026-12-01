@@ -19,7 +19,7 @@ Ansible automation for APC Smart-UPS units that each have an AP9641 Network Mana
 
 It runs on a corporate network, under one rule: nothing is sent to outside services. That shaped the whole design: plain `ansible-core` and `pexpect`, no Galaxy collections or telemetry, an encrypted vault, and strict SSH host key checking.
 
-Claude wrote the playbooks. I set the requirements and the security rules, made the design decisions, tested every playbook against real hardware, and approved the result. The full story, including what went wrong, is in the blog post [Ansible vs. a Rack of Stubborn UPS Cards](/blog/2026/ups-ansible). The repository is private and still in development, so there's no source link.
+Claude wrote the playbooks. I set the requirements and the security rules, made the design decisions, tested every playbook against real hardware, and approved the result. The full story, including what went wrong, is in the blog post [Ansible vs. a Rack of Stubborn UPS Cards](/blog/2026/ups-ansible). The source is public at [github.com/zle3/apc-ups-ansible](https://github.com/zle3/apc-ups-ansible), under the MIT license.
 
 ## By the numbers
 
