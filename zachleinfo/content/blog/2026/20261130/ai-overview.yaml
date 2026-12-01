@@ -1,0 +1,41 @@
+# Pre-written "AI Overview" for this page. One overview is picked at random
+# each time; follow-ups appear as "Dig deeper" chips. Only facts from the
+# post. Format and rules: docs/ai-overview.md.
+overviews:
+  - |
+    **The author, who had used Ansible before on Linux hosts, pointed it at APC Smart-UPS units** with AP9641 Network Management Card 3 modules, on a corporate network where nothing may be sent to outside services.
+
+    - The card has no Python, so every task runs on the control machine and drives the card's SSH CLI with `ansible.builtin.expect`.
+    - Settings with no CLI command (daylight saving time, low battery duration, UPS name, CEIP) are pushed through a partial `config.ini` upload.
+    - Firmware for both the card and the UPS is handled, with step-upgrade "waypoints".
+
+    The author directed and tested the work; Claude wrote the playbooks.
+  - |
+    The post is a build log of turning a manual UPS setup checklist into one Ansible command. The main snags: a prompt key Ansible never templated, an SSH session that exits 255 even when it works, settings with no CLI command, and vendor firmware documents that disagree.
+
+    It ends with the first fleet run: four UPS units onboarded with no failures, real drift fixed on hand-configured cards, and all four network cards updated from 2.5.3.3 to 3.6.1.2.
+  - |
+    In short: plain `ansible-core` plus `pexpect`, pointed at UPS network cards that fight back.
+
+    - Success is judged by the session output, not exit codes, because the card exits 255 on every SSH session and its scp exits 1 after a complete transfer.
+    - Every playbook reads, compares, changes only the difference, and verifies, so it is safe to run again.
+    - SSH host keys stay strictly checked, using fingerprints recorded at the serial console with `ssh key -f`.
+
+    The repo is private and still in development.
+followups:
+  - question: Why not use normal Ansible modules?
+    answers:
+      - |
+        Normal modules such as `ping`, `copy`, and `command` run on the target and need Python there. The AP9641 card is an appliance with a menu-driven CLI and no Python. The usual network-device route, `network_cli`, needs a "cliconf" plugin for the device, and there is none for APC. So every task uses `delegate_to: localhost` and drives the card's SSH session with `ansible.builtin.expect`, which waits for text such as the `apc>` prompt and types the next command.
+  - question: How are settings with no command set?
+    answers:
+      - |
+        The card accepts an uploaded `config.ini` holding only a few keys and leaves everything else alone. The playbook downloads the current file, compares each wanted setting with the `ini` lookup, uploads only the differences, waits 15 seconds, then downloads again to verify. The author tested this by setting low battery duration to 8 by hand and watching the playbook change it back to 7, then diffing full backups from before and after.
+  - question: How did the firmware updates go?
+    answers:
+      - |
+        The vendor documents disagree: the CLI guide covers UPS updates only from a USB stick, a separate FAQ describes the network method, and the card firmware FAQ names the SNS tool as the only supported way, while the download ships its own FTP or SCP updater. A plain `scp` upload worked. All four network cards went from 2.5.3.3 to 3.6.1.2 in one step, one at a time, and the UPS units were already on 02.0.
+  - question: What did the first fleet run find?
+    answers:
+      - |
+        Running `onboard.yml` against all four units finished with no failures. On two cards set up by hand it fixed an Eastern time zone instead of Pacific, missing DNS servers, NTP turned off (one clock was hours off and on the wrong date), low battery at 2 minutes instead of 7, a default UPS name, and DST off. A third card still had old NTP IP addresses. After each card reboot, the UPS read needed one retry, which the retry logic handled.
