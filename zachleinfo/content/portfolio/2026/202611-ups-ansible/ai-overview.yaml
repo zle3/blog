@@ -1,0 +1,43 @@
+# Pre-written "AI Overview" for this page. One overview is picked at random
+# each time; follow-ups appear as "Dig deeper" chips. Only facts from the
+# post. Format and rules: docs/ai-overview.md.
+overviews:
+  - |
+    **UPS Fleet Automation with Ansible** configures and updates APC Smart-UPS units that have AP9641 network cards, on a corporate network where nothing is sent to outside services.
+
+    - **Configuration:** accounts, DNS, NTP, time zone, DST, low battery duration, shutdown behavior, UPS name, and CEIP off.
+    - **Firmware:** the network card first, then the UPS, with step-upgrade waypoints.
+    - **Results:** 4 UPS units onboarded in one run with no failures, and 4 network cards updated from 2.5.3.3 to 3.6.1.2.
+
+    Claude wrote the playbooks; the author set the rules, tested on real hardware, and approved the result.
+  - |
+    This portfolio entry presents a set of 10 playbooks and 2 roles that replace a manual per-device UPS checklist with one onboarding command.
+
+    Because the network card has no Python, every task runs on the control machine and drives the card's SSH CLI with `ansible.builtin.expect`. Each task reads the current state, compares it, changes only what differs, and verifies.
+
+    The first fleet run fixed real drift on two hand-configured cards, including a wrong time zone and NTP turned off.
+  - |
+    In short: plain `ansible-core` and `pexpect` managing UPS network cards that have no Python and no Ansible plugin.
+
+    - Settings with no CLI command go through a partial `config.ini` upload, proven safe with before and after backups.
+    - SSH host keys are verified against fingerprints recorded at the serial console.
+    - Every playbook supports `--check` and is safe to run again.
+
+    The repository is private and still in development.
+followups:
+  - question: How does Ansible talk to the card?
+    answers:
+      - |
+        The AP9641 card is an appliance with a menu-driven CLI and no Python, so standard Ansible modules can't run on it, and `network_cli` has no "cliconf" plugin for APC. Every task uses `delegate_to: localhost` and drives the card's SSH session with `ansible.builtin.expect`. Because the card exits 255 on every session, success is judged from the output: a clean session close and no `E1xx:` error codes.
+  - question: How are SSH host keys verified?
+    answers:
+      - |
+        Each card's fingerprint is recorded at the serial console during setup with `ssh key -f` and stored in the inventory. The `trust_host_keys.yml` playbook scans each card's key and compares it: a match is trusted without a prompt, a mismatch stops that card, and a changed key on a known device is never replaced automatically.
+  - question: What did the first fleet run find?
+    answers:
+      - |
+        The onboarding run covered 4 UPS units with no failures. On 2 hand-configured cards it fixed a wrong time zone, missing DNS servers, NTP turned off (one clock was hours off and on the wrong date), low battery at 2 minutes instead of 7, a default UPS name, and DST off. A third card had outdated NTP servers. All 4 network cards went from 2.5.3.3 to 3.6.1.2.
+  - question: What security rules does it follow?
+    answers:
+      - |
+        Only `ansible-core` and `pexpect` are used, with no Galaxy collections, callback plugins, or telemetry. Host key checking stays strict, passwords live only in an encrypted Ansible Vault, tasks that send them use `no_log`, and SSH allows one password attempt to avoid lockouts. Config backups are git-ignored and `chmod 600`, and CEIP usage reporting is forced off.
