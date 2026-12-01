@@ -1,7 +1,7 @@
 ---
 title: "About"
 date: 2024-10-18T02:51:00+00:00
-lastmod: 2026-11-15T00:00:00-08:00
+lastmod: 2026-11-30T00:00:00-08:00
 summary: "About Zachary Le, a network and systems support engineer in Sacramento, CA."
 description: "About Zachary Le: network and systems support engineer in Sacramento, CA, with experience in Microsoft 365, Active Directory, PowerShell automation, Proxmox, and AI-directed software operations."
 url: "/about"
@@ -15,7 +15,7 @@ firebasePath: "about.md"
 ---
 ## Introduction
 
-I am based in Sacramento, CA, and currently work as a Network and Systems Support Engineer on contract with CSI Consulting Group. Before that, I spent more than three years in California state government IT, most recently as a Senior Desktop Support Engineer at the Department of Consumer Affairs, where a significant part of my work involved automating provisioning and deployment with PowerShell across Active Directory, Microsoft Entra ID, and SCCM.
+I am based in Sacramento, CA, and currently work full time as a Network and Systems Support Engineer with CSI Consulting Group, on a contract-to-hire basis. Before that, I spent more than three years in California state government IT, most recently as a Senior Desktop Support Engineer at the Department of Consumer Affairs, where a significant part of my work involved automating provisioning and deployment with PowerShell across Active Directory, Microsoft Entra ID, and SCCM.
 
 Outside of work, I run a multi-host Proxmox home lab and host the production environment for an AI-built gaming community platform, which I write about in the [blog](/blog/) and [portfolio](/portfolio/). I am finishing a B.S. in Cloud and Network Engineering at Western Governors University (expected February 2027). My full work history is on the [resume](/resume/) page.
 
