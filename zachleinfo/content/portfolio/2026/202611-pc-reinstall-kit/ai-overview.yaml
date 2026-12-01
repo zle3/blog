@@ -1,0 +1,40 @@
+# Pre-written "AI Overview" for this page. One overview is picked at random
+# each time; follow-ups appear as "Dig deeper" chips. Only facts from the
+# post. Format and rules: docs/ai-overview.md.
+overviews:
+  - |
+    **PC Reinstall Kit** is a free pair of Windows programs on a USB stick for reinstalling Windows without losing anything.
+
+    - **Backup** records installed programs, drivers, devices, about 90 Windows settings, Wi-Fi networks, printers, browser data, app settings, and optionally personal files.
+    - **Setup** finds the backup and runs 12 guided steps, reinstalling apps with winget and ending with a checklist of settings Windows can't change for you.
+
+    It is written in PowerShell with a WPF window, and Claude Code wrote the code.
+  - |
+    This portfolio entry describes a PowerShell toolkit that turns a USB stick into both a backup and a setup drive for a Windows reinstall.
+
+    It needs only what Windows 10 and 11 already include, keeps everything on the drive, and asks before each change. It went from v1.0.0 to v1.1.0 in 4 releases on November 22, 2026, and the source is public on GitHub.
+  - |
+    In short: back up to a USB stick, reinstall Windows, restore from the same stick.
+
+    - 4,909 lines across three PowerShell scripts and two launchers.
+    - Apps known to winget reinstall automatically; the rest get download buttons on an `apps.html` page.
+    - The last step offers to delete private data such as Wi-Fi passwords once everything works.
+
+    The entry also lists four Windows quirks found during testing.
+followups:
+  - question: What does the backup record?
+    answers:
+      - |
+        Installed programs sorted into apps, games, launchers, drivers, and runtimes, with a flag on ones that may need a license key. It also exports drivers and records devices, about 90 Windows settings, Wi-Fi networks, printers, mapped drives, VPNs, browser bookmarks, history, and extensions, full Firefox and Thunderbird profiles, settings for apps like VS Code and OBS, and optionally personal folders.
+  - question: Is it safe for private data?
+    answers:
+      - |
+        Everything stays on the drive and nothing is uploaded. Because the backup holds private data such as Wi-Fi passwords and browser data, the last setup step offers to delete those files once everything works. Chrome and Edge saved passwords can't be copied as files, so the backup guides the user through exporting them or turning on browser sync before the wipe.
+  - question: What bugs came up?
+    answers:
+      - |
+        Four Windows quirks: a backup run from Downloads that copied itself until the disk filled, a console that paused when clicked because of text selection, a report step stuck serializing hidden metadata on lines read in Windows PowerShell 5.1, and name collisions from PowerShell's built-in `h` alias and case-insensitive variable names.
+  - question: How do I get it?
+    answers:
+      - |
+        Download `pc-reinstall-kit.zip` from the GitHub releases for zle3/pc-reinstall-kit, unzip it onto a USB stick, and run `1-BACKUP-OLD-PC.bat` on the old PC. It needs Windows 10 or 11. SmartScreen warns on first run because the scripts aren't signed; "More info" and "Run anyway" gets past it.
