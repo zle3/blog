@@ -79,20 +79,36 @@
     }
   };
 
+  // Several "thinking" sequences per kind; each run picks one at random,
+  // never the same one twice in a row.
   const STEPS = {
-    overview: ["Reading the post", "Finding the key points", "Checking the details", "Writing a summary"],
-    followup: ["Looking through the post", "Pulling the relevant parts", "Writing a response"],
+    overview: [
+      ["Reading the post", "Finding the key points", "Checking the details", "Writing a summary"],
+      ["Skimming the article", "Noting the main points", "Double-checking the numbers", "Drafting an overview"],
+      ["Going through each section", "Picking out the main ideas", "Leaving out the side notes", "Putting it together"],
+      ["Reading from the top", "Following how it unfolds", "Checking it against the post", "Summarizing"],
+      ["Looking at the headings", "Reading the details under each one", "Deciding what matters most", "Writing it up"],
+    ],
+    followup: [
+      ["Looking through the post", "Pulling the relevant parts", "Writing a response"],
+      ["Searching the post for that", "Gathering the details", "Putting an answer together"],
+      ["Finding where the post covers this", "Checking the specifics", "Writing a reply"],
+      ["Re-reading the relevant section", "Connecting the pieces", "Answering"],
+      ["Scanning for related details", "Making sure it matches the post", "Drafting a response"],
+    ],
   };
+  const lastSteps = {};
   const think = async (thread, kind) => {
     const box = el("div", "aio-thinking");
-    const status = el("span", "aio-thinking-text", STEPS[kind][0]);
+    lastSteps[kind] = pick(STEPS[kind], lastSteps[kind]);
+    const steps = STEPS[kind][lastSteps[kind]];
+    const status = el("span", "aio-thinking-text", steps[0]);
     box.append(el("span", "aio-spark aio-spark-spin", "✦"), status);
     const lines = el("div", "aio-skeleton");
     for (let i = 0; i < (kind === "overview" ? 3 : 2); i++) lines.appendChild(el("span"));
     box.appendChild(lines);
     thread.appendChild(box);
     const total = 1400 + Math.random() * 1400;
-    const steps = STEPS[kind];
     for (let i = 1; i < steps.length; i++) {
       await wait(total / steps.length);
       status.textContent = steps[i];
