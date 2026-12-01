@@ -1,0 +1,46 @@
+# Pre-written "AI Overview" for this page. One overview is picked at random
+# each time; follow-ups appear as "Dig deeper" chips. Only facts from the
+# post. Format and rules: docs/ai-overview.md.
+overviews:
+  - |
+    **Little Travel Book** is a public, map-first site for exploring the author's saved places and finding things to do, built in roughly a day by AI agents in Claude Code.
+
+    - It shows saved Google Maps lists, some lists shared by other people, a worldwide Michelin Guide layer, live DJ and concert listings, and weather.
+    - The import covered 28 lists and 2,081 places, which end up as 2,298 places on the map.
+    - The Michelin layer holds 24,364 restaurants and loads in small tiles only when turned on.
+
+    A private trip planner, still in development, files links posted in a Discord channel into a calendar and saved lists.
+  - |
+    The post describes building a travel map and a personal trip planner between November 24 and 25, 2026. The author set the direction and rules, tested, reviewed, and approved; AI agents running under the kotone-site framework wrote the code.
+
+    Design took three agent rounds. The first four concepts were rejected as too stylized, the second round went minimal, and the third refined the map-first option. The site is a static Astro site on Cloudflare Workers with a MapLibre GL map and a self-hosted Protomaps basemap. The biggest lesson came from a real phone, which exposed two touch bugs that mouse testing missed. By the next morning, ten pull requests had merged, adding a logo, San Francisco neighborhood outlines, and an Inner Richmond guide.
+  - |
+    In short: a map of every saved place, with no clustering, no satellite view, and no third-party search, tiles, or storage.
+
+    - Lab measurements show about 234 KB of gzipped JavaScript against a 300 KB budget, LCP of 0.63 to 0.67 s, 60 fps panning, and 0 axe-core violations.
+    - Every task was reviewed by a reviewer agent and merged only by a merge-queue agent.
+    - The first PR ran 122 unit tests plus browser smoke and race tests.
+
+    The author's takeaways: reject over-styled designs early, treat video as the main source in social posts, and test on a real phone.
+followups:
+  - question: How does the trip planner work?
+    answers:
+      - |
+        The author posts links, screenshots, or Instagram and TikTok posts in a Discord channel, or emails them to a planner address. Three times a day, a scheduled cloud agent processes anything new. It reads video frames to find event lists and place names that only appear on screen, files events to the author's calendar and places to saved lists, and adds reaction emojis to show where each post was routed. The planner replies only with reactions, never messages. A Discord bot for the home server, still being wired up, is meant to react right away, and the author's reactions decide whether an item becomes a private calendar entry, a public event or place, or a private idea, with personal details always kept private. Until the bot is running, the scheduled agent does this work.
+  - question: What bugs showed up on a phone?
+    answers:
+      - |
+        Two bugs that mouse-only testing missed:
+
+        - **The quick filter chips did nothing**, because they had never been wired to an action.
+        - **Swiping the sheet down made it snap back**, because the sheet grabbed the pointer on every touch and ended the drag too early.
+
+        The fix landed a few hours later with new race tests, adding a minimum sheet height and keeping pinch-zoom on the map.
+  - question: How is the map self-hosted?
+    answers:
+      - |
+        The basemap is a 952 MB regional Protomaps extract served from a Docker stack on the author's home server, managed with Dockge and exposed through a Cloudflare Tunnel. The site itself is static Astro on Cloudflare Workers, and the map is drawn with MapLibre GL. Satellite view was dropped because it can't be self-hosted. Weather from Open-Meteo and the NWS goes through the Worker with rounded coordinates.
+  - question: Why were the first designs rejected?
+    answers:
+      - |
+        The first round offered four heavily stylized concepts: a stitched sampler, a photo-booth sticker sheet, an airmail letter, and a riso zine. The author rejected all of them as too stylized. Round two brought three clean, minimal options with cute accents only, and round three refined the map-first one. The post counts saying no early as one of the best calls of the project, because it avoided polishing the wrong design.
