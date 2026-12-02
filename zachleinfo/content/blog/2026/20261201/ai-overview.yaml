@@ -1,0 +1,41 @@
+# Pre-written "AI Overview" for this page. One overview is picked at random
+# each time; follow-ups appear as "Dig deeper" chips. Only facts from the
+# post. Format and rules: docs/ai-overview.md.
+overviews:
+  - |
+    **The author turned a coworker's half-finished USB stick into an unattended Windows 11 installer** for HP, Lenovo, and Dell PCs.
+
+    - It always wipes disk 0, on purpose, because it exists to redeploy PCs quickly.
+    - Guards stop the stick from re-imaging a PC, and a protected-PC list shuts listed PCs down.
+    - Each PC is logged back to the stick, which helped fill Wi-Fi driver gaps.
+
+    Claude wrote the scripts; the author tested every build on real PCs.
+  - |
+    The post is a build log of a deployment USB stick that started as a single answer file written for single-disk Lenovo PCs. Most of the work went to the limits of Windows Setup: no `findstr`, `wmic`, or PowerShell in its WinPE, firmware that blocked the Rufus UEFI:NTFS layout, and a 259-character line limit in the generated batch file.
+
+    It ends with two modes, domain and Autopilot, and a denylist gate that checks for site values before the code is published.
+  - |
+    In short: one USB stick that wipes, installs, and logs Windows 11 PCs with nobody at the keyboard.
+
+    - Sticks left in PCs re-imaged them, so the stick now boots the internal disk if the PC was imaged today or its first-boot marker is under 72 hours old.
+    - A field PC that slept about every 15 minutes, 81 to 88 times a day, led to a never-sleep power policy.
+    - Autopilot mode saves the hardware hash to the stick during setup and stops at the first setup screen.
+
+    The code is public on GitHub as zle3/deploy-usb-toolkit, under the MIT license.
+followups:
+  - question: Why does it always wipe disk 0?
+    answers:
+      - |
+        The stick exists to redeploy PCs quickly, so it runs `SELECT DISK=0` and `CLEAN` every time, and the README says so up front. An HP Elite Mini with two SSDs showed the risk: Windows doesn't promise which drive is disk 0, and Intel VMD can hide NVMe drives from Setup. A smarter disk rule ran into WinPE's limits, so the protection comes from the protected-PC list and the re-image guards instead.
+  - question: What stops it from wiping a PC again?
+    answers:
+      - |
+        Two re-image guards: if the PC was imaged today, or its first-boot marker is under 72 hours old, the stick boots the internal disk instead, and the new install gets a one-time boot entry. A protected-PC list of serials and UUIDs is checked first; listed PCs shut down, and an empty or missing list stops every PC. That guard passed 23 of 23 checks on a test PC but has not run in real WinPE yet.
+  - question: How were Wi-Fi driver gaps found?
+    answers:
+      - |
+        The stick logs every network adapter of each PC and whether WinPE loaded a driver for it. `Update-WifiDrivers.ps1` compares those hardware IDs with the drivers on the stick and, for Lenovo, picks the fewest vendor packages that cover the gaps, checking each download's hash and signature. That covered 16 missing IDs with 3 new driver folders, which still need confirming on the devices.
+  - question: What does Autopilot mode do?
+    answers:
+      - |
+        It skips the local account. Right before the first setup screen, a script from the stick saves the hardware hash to the stick only, and setup stops at that screen for the user. An earlier version used audit mode, vendor drivers, and `sysprep`, but an audit found ways sysprep could fail silently, so it was dropped; drivers and updates come from the RMM after enrollment. Shift+F10 and a script on the stick is the manual fallback.
