@@ -84,7 +84,9 @@ series:
 # and do not link it.
 public_repos:
   - apc-ups-ansible
+  - deploy-usb-toolkit
   - demo1
+  - it-inventory
   - palworld-ops-toolkit
   - pc-reinstall-kit
 

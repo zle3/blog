@@ -1,0 +1,41 @@
+# Pre-written "AI Overview" for this page. One overview is picked at random
+# each time; follow-ups appear as "Dig deeper" chips. Only facts from the
+# post. Format and rules: docs/ai-overview.md.
+overviews:
+  - |
+    **The author replaced an IT inventory spreadsheet with a local web app** for one admin, with no cloud, no user roles, and no public access.
+
+    - **Stack:** FastAPI, SQLAlchemy, Jinja templates, and plain HTML forms, with PostgreSQL in Docker on one PC.
+    - **Privacy:** people data is encrypted with AES-256-GCM, and the data key is held only in memory.
+    - **Method:** Claude Code agents in separate git worktrees, merged through a local queue gated by pytest.
+
+    The agents never see the live data.
+  - |
+    This post describes how an inventory app was built by AI agents under one rule: they never read the database, backups, exports, or `.env`. Data fixes ship as Alembic migrations that run on the owner's machine, and bug reports arrive as `diagnose` output with no records.
+
+    The bugs covered include scanner barcode prefixes on serials, a label autosave blocked three different ways, and a 403 fix that had merged but was not yet deployed.
+  - |
+    In short: spreadsheets out, a small local app in.
+
+    - Between November 2 and November 24, 73 commits landed on `main`; the repo has 387 test functions and 19 migrations.
+    - Updates back up, migrate, check `/health`, and roll back by themselves on failure.
+    - A portable package is built and leak-checked after every merge.
+
+    The code is public on GitHub as zle3/it-inventory. The likely next step is SharePoint lists and Power Apps.
+followups:
+  - question: How is the people data protected?
+    answers:
+      - |
+        Personal fields are encrypted with AES-256-GCM. The data key is wrapped by the admin password and held only in memory, so after logout the people data is locked. If the admin password is lost, nobody can read the names again. The app is reachable only from its own PC, and requests whose Host header is not localhost are refused.
+  - question: How do agents fix bugs without data?
+    answers:
+      - |
+        A bug report arrives as `diagnose` output, which holds versions, row counts, and errors but no records, and the agent reproduces it with fake data. A data fix ships as an Alembic migration that runs on the owner's machine and never reads rows out. Every model change needs a migration in the same commit, and a test fails if models and migrations disagree.
+  - question: What was wrong with scanned serials?
+    answers:
+      - |
+        Scanners read the vendor's label barcode, which puts "S" or "1S" plus the model in front of the serial, so warranty and spec lookups failed. Some real serials start with S, so one function now owns the prefix rule for every input path. A data migration stripped the prefix from stored devices, logged it in history, reset lookups, and left conflicts alone with a note.
+  - question: Why move to SharePoint?
+    answers:
+      - |
+        SharePoint lists and Power Apps would remove the server and Docker to maintain and add built-in sign-in, backups, and sharing. The costs the post lists are delegation limits on large lists, the 5,000-item list view threshold, possible premium licensing, and losing the app's own encryption key in favor of SharePoint's service-level encryption.
